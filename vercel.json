@@ -35,7 +35,7 @@
     },
     {
       "path": "/api/outreach-inbox-cron",
-      "schedule": "0 7-18 * * 1-5"
+      "schedule": "0 5-18 * * *"
     },
     {
       "path": "/api/linkedin-invite-drip",

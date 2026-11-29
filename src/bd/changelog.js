@@ -23,6 +23,23 @@ export const CURRENT_VERSION = '1.159.1';
 
 export const CHANGELOG = [
   {
+    version: '1.169.1',
+    date: '2026-11-29T20:50:00Z',
+    author: 'Olivier Arnolds (via Claude)',
+    type: 'fix',
+    title: 'Inboxscan draait nu vanaf 5 uur en ook in het weekend',
+    summary:
+      'De scan stond op werkdagen 7 tot 18 uur, terwijl de verzendronde al om 6 uur begint. Die eerste ronde van de dag ketste dus altijd af op een verouderde scan.',
+    changes: [
+      'De scan loopt nu elk uur van 5 tot 18, alle dagen. Om 6 uur is er dan altijd een verse scan voor de verzendronde.',
+      'Ook in het weekend, want antwoorden komen ook dan binnen. Versturen blijft op werkdagen: dat is een andere cron (outreach-drip, 6 tot 16 uur maandag tot vrijdag).',
+      'Dat scheelt ook op maandagochtend: zonder weekendscan was de eerste verzendronde van de week altijd geblokkeerd.',
+    ],
+    files: ['vercel.json'],
+    gitTag: 'v1.169.1',
+    rollback: 'git revert naar v1.169.0.',
+  },
+  {
     version: '1.169.0',
     date: '2026-11-27T22:10:00Z',
     author: 'Olivier Arnolds (via Claude)',
