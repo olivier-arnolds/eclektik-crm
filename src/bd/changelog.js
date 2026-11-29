@@ -35,7 +35,7 @@ export const CHANGELOG = [
       'De classificatielus is uit api/outreach-classify.js gehaald naar _lib/outreach-classify-apply.js, zodat de cron en de scan in de browser dezelfde code gebruiken. Dat endpoint ging van 218 naar 53 regels.',
       'De scantijd wordt pas weggeschreven als alle antwoorden beoordeeld zijn. Andersom zou er staan dat de inbox net bekeken is terwijl de helft nog open stond, en dan gaat er een opvolgmail naar iemand die al nee zei.',
       'STAAT NOG UIT. De cron heeft Graph-rechten op naam van de applicatie nodig (Mail.Read als application permission, met admin consent). Zonder die sleutels meldt hij dat netjes en doet hij niets.',
-      'LET OP bij het instellen: een application permission geeft standaard toegang tot elke mailbox in de tenant. Beperk dat met een Application Access Policy tot de afzendermailboxen. De stappen staan bovenin api/_lib/graph-app.js.',
+      'De rechten gelden voor alle mailboxen in de tenant. Bewust zo gelaten: de drie gebruikers zenden alle drie zelf uit, dus hun mailbox moet toch gelezen worden. Komt er een mailbox bij die hier niets mee te maken heeft, dan hoort de scope alsnog beperkt te worden; de stappen staan bovenin api/_lib/graph-app.js.',
     ],
     files: [
       'api/outreach-inbox-cron.js',

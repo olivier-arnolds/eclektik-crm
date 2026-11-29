@@ -17,15 +17,19 @@
 //      registratie) krijgt Mail.Read als APPLICATION permission, met admin
 //      consent. Dat is iets anders dan de delegated Mail.Read die de browser nu
 //      gebruikt.
-//   2. BELANGRIJK: een application permission geeft standaard toegang tot ELKE
-//      mailbox in de tenant. Dat hoort hier niet. Beperk het met een
-//      Application Access Policy, zodat de app alleen bij de afzendermailboxen
-//      van de campagnes kan:
+//   2. Een application permission geeft toegang tot ELKE mailbox in de tenant.
+//      Dat is bewust zo gelaten (besluit Olivier, 29-11-2026): de tenant heeft
+//      drie gebruikers, die alle drie zelf uitzenden en wier mailbox dus
+//      gelezen moet worden. Een Application Access Policy zou vandaag niets
+//      afschermen wat niet toch nodig is.
+//
+//      Komt er een vierde mailbox bij die hier niets mee te maken heeft, een
+//      gedeelde postbus of een nieuwe collega, dan verandert dat. De app leest
+//      die dan namelijk ook, zonder dat iemand er iets voor hoeft te doen.
+//      Vanaf dat moment hoort de scope alsnog beperkt te worden:
 //        New-ApplicationAccessPolicy -AppId <client-id> `
-//          -PolicyScopeGroupId <mailgroep met marco@ en olivier@> `
+//          -PolicyScopeGroupId <mailgroep met de afzenders> `
 //          -AccessRight RestrictAccess -Description "Eclectik CRM inboxscan"
-//      Zonder die policy kan deze code technisch de mail van het hele bedrijf
-//      lezen, en dat is een bevoegdheid die niemand nodig heeft.
 //
 //   Tot dat gebeurd is geeft appToken() null en meldt de cron dat netjes. Dit
 //   bestand is dus veilig om te deployen voordat de rechten geregeld zijn.
