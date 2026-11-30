@@ -66,3 +66,18 @@ update outreach_message
  where referral_status is null
    and referral_decided_at is null
    and (referral_name is not null or referral_email is not null);
+
+-- 5. (Uitgevoerd 30-11-2026, na de telling.) De migratie van 27 november zette
+--    alle toen bestaande berichten zonder doorverwijzing op 'laten', als
+--    opvulling voor de verplichte kolom. Dat is geen besluit van iemand (er is
+--    geen referral_decided_at), en het gaf twee schrijfwijzen voor 'geen
+--    doorverwijzing': 'laten' en leeg. 3854 rijen.
+update outreach_message
+   set referral_status = null
+ where referral_status = 'laten'
+   and referral_decided_at is null
+   and referral_name is null
+   and referral_email is null;
+
+-- Eindstand 30-11-2026 (3947 rijen): leeg 3918, open 24, later 4, opgepakt 1.
+-- Elke rij met een stand noemt iemand; elke rij zonder doorverwijzing is leeg.
