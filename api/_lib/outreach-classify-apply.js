@@ -19,36 +19,75 @@ import { kort } from '../../src/lib/mail-body.js';
 // worden weggehaald: een reden die een mens heeft ingetypt blijft staan.
 const SCAN_REDEN = /^(check handmatig:|doorverwijzing:|mail bouncede)/;
 
+// Graph-id's zijn lang (zo'n 150 tekens). Veertig per keer houdt de URL van de
+// .in()-filter ruim onder wat PostgREST accepteert, ook als een campagne
+// honderden antwoorden heeft.
+const OPZOEK_PER_KEER = 40;
+
+/**
+ * Welke van deze berichten staan al als inbound in outreach_message?
+ *
+ * Op TWEE sleutels, en dat is wezenlijk: Graph geeft een bericht een nieuw id
+ * zodra het naar een andere map verplaatst wordt. Sinds de scan de hele
+ * mailbox leest, komt een antwoord dat inmiddels gearchiveerd is dus terug met
+ * een ander provider_message_id en werd het een tweede keer weggeschreven.
+ * internetMessageId ligt vast bij het opstellen van de mail en verandert nooit.
+ *
+ * @returns {Promise<{seen: Set<string>}|{fout: string}>}
+ */
+export async function bekendeBerichten(supabase, candidates) {
+  const ids = (candidates || []).map(c => c?.messageId).filter(Boolean);
+  const internetIds = (candidates || []).map(c => c?.internetMessageId).filter(Boolean);
+  const seen = new Set();
+  for (const [kolom, waarden] of [['provider_message_id', ids], ['internet_message_id', internetIds]]) {
+    for (let i = 0; i < waarden.length; i += OPZOEK_PER_KEER) {
+      const stuk = waarden.slice(i, i + OPZOEK_PER_KEER);
+      const { data, error } = await supabase
+        .from('outreach_message')
+        .select('provider_message_id,internet_message_id')
+        .eq('direction', 'inbound')
+        .in(kolom, stuk);
+      if (error) return { fout: 'bestaande berichten ophalen: ' + error.message };
+      for (const r of data || []) {
+        if (r.provider_message_id) seen.add(r.provider_message_id);
+        if (r.internet_message_id) seen.add(r.internet_message_id);
+      }
+    }
+  }
+  return { seen };
+}
+
+/**
+ * Alleen de kandidaten die nog niet verwerkt zijn, en elk bericht maar een keer.
+ *
+ * Puur, zodat de cron hiermee kan TELLEN voordat hij iets doet. Dat tellen ging
+ * eerder mis: de cron telde ook al verwerkte antwoorden, en boven de 25 schreef
+ * hij de scantijd nooit meer weg. Een campagne met 39 antwoorden kreeg zo vanaf
+ * 27 november geen enkele opvolgmail meer, zonder foutmelding.
+ */
+export function alleenNieuwe(candidates, seen) {
+  const gezien = new Set(seen || []);
+  const uit = [];
+  for (const c of candidates || []) {
+    if (!c?.messageId) continue;
+    if (gezien.has(c.messageId) || (c.internetMessageId && gezien.has(c.internetMessageId))) continue;
+    // Dezelfde mail kan in twee mappen liggen.
+    gezien.add(c.messageId);
+    if (c.internetMessageId) gezien.add(c.internetMessageId);
+    uit.push(c);
+  }
+  return uit;
+}
+
 /**
  * @param {object} o  supabase, campaignId, candidates
  * @returns {{fout: string}|{stats: object, details: Array}}
  */
 export async function verwerkKandidaten({ supabase, campaignId, candidates }) {
-  // Al verwerkte berichten overslaan (idempotentie).
-  //
-  // Op TWEE sleutels, en dat is wezenlijk: Graph geeft een bericht een nieuw id
-  // zodra het naar een andere map verplaatst wordt. Sinds de scan de hele
-  // mailbox leest, komt een antwoord dat inmiddels gearchiveerd is dus terug met
-  // een ander provider_message_id en werd het een tweede keer weggeschreven.
-  // internetMessageId ligt vast bij het opstellen van de mail en verandert nooit.
-  const ids = candidates.map(c => c?.messageId).filter(Boolean);
-  const internetIds = candidates.map(c => c?.internetMessageId).filter(Boolean);
-  const knownRows = [];
-  for (const [kolom, waarden] of [['provider_message_id', ids], ['internet_message_id', internetIds]]) {
-    if (!waarden.length) continue;
-    const { data, error } = await supabase
-      .from('outreach_message')
-      .select('provider_message_id,internet_message_id')
-      .eq('direction', 'inbound')
-      .in(kolom, waarden);
-    if (error) return { fout: 'bestaande berichten ophalen: ' + error.message };
-    knownRows.push(...(data || []));
-  }
-  const seen = new Set();
-  for (const r of knownRows) {
-    if (r.provider_message_id) seen.add(r.provider_message_id);
-    if (r.internet_message_id) seen.add(r.internet_message_id);
-  }
+  // Al verwerkte berichten overslaan (idempotentie). Zie bekendeBerichten.
+  const bekend = await bekendeBerichten(supabase, candidates);
+  if (bekend.fout) return { fout: bekend.fout };
+  const seen = bekend.seen;
 
   const stats = { processed: 0, skipped_known: 0, bounces: 0, flagged: 0, classified: 0, status_changed: 0, errors: 0 };
   const details = [];

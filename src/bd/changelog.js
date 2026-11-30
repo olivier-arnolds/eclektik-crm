@@ -23,6 +23,27 @@ export const CURRENT_VERSION = '1.159.1';
 
 export const CHANGELOG = [
   {
+    version: '1.170.1',
+    date: '2026-11-30T14:15:00Z',
+    author: 'Olivier Arnolds (via Claude)',
+    type: 'fix',
+    title: 'Inboxscan bleef hangen bij campagnes met meer dan 25 antwoorden',
+    summary:
+      'De inboxcron telde elke ronde ook de antwoorden die al verwerkt waren. Boven de 25 schreef hij de scantijd nooit meer weg, en zonder verse scantijd gaan er geen opvolgmails uit.',
+    changes: [
+      'Getroffen: Microsoft AE EMEA 2026 (39 antwoorden, geen opvolgmails meer sinds 27 november) en Microsoft Account Executives 2026 (27 antwoorden). Glint Prio A en B zaten eronder en liepen gewoon door.',
+      'De cron streept nu eerst weg wat al verwerkt is en telt pas daarna. De grens van 25 per ronde geldt alleen nog voor echt nieuwe antwoorden.',
+      'Het opzoeken van al verwerkte berichten gaat in stukken van 40, zodat een campagne met honderden antwoorden geen te lange zoekopdracht oplevert.',
+      'Er kwam geen foutmelding van, want technisch ging er niets mis. Precies de reden voor de bewakingstaak die hierna komt.',
+    ],
+    files: [
+      'api/outreach-inbox-cron.js',
+      'api/_lib/outreach-classify-apply.js',
+      'api/_lib/outreach-classify-apply.test.js',
+    ],
+    gitTag: 'v1.170.1',
+  },
+  {
     version: '1.170.0',
     date: '2026-11-30T10:10:00Z',
     author: 'Olivier Arnolds (via Claude)',

@@ -29,7 +29,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { requireCron } from './_lib/guard.js';
 import { appToken, mailboxSinds, berichtTekst } from './_lib/graph-app.js';
-import { verwerkKandidaten } from './_lib/outreach-classify-apply.js';
+import { verwerkKandidaten, bekendeBerichten, alleenNieuwe } from './_lib/outreach-classify-apply.js';
 import { scanInbox } from '../src/bd/outreach-match.js';
 import { kiesBerichttekst } from '../src/lib/mail-body.js';
 
@@ -104,11 +104,24 @@ export default async function handler(req, res) {
       regel.gelezen = berichten.length;
       regel.kandidaten = candidates.length;
 
+      // Eerst wegstrepen wat al verwerkt is, DAN pas begrenzen en tellen.
+      //
+      // Andersom ging het mis: scanInbox herkent elke ronde opnieuw alle
+      // antwoorden sinds de start van de campagne. Telde de cron die, dan stond
+      // een campagne met meer dan 25 antwoorden voorgoed op 'nog niet alles
+      // beoordeeld' en schoof de scantijd nooit meer op. De verzender wacht op
+      // die scantijd, dus de opvolgmails stopten. Bij Microsoft AE EMEA 2026
+      // (39 antwoorden) was dat zo vanaf 27 november.
+      const bekend = await bekendeBerichten(supabase, candidates);
+      if (bekend.fout) throw new Error(bekend.fout);
+      const nieuw = alleenNieuwe(candidates, bekend.seen);
+      regel.nieuw = nieuw.length;
+
       // bodyPreview is bij Graph de eerste 255 tekens. Dat is te weinig om op te
       // classificeren: een antwoord als "ik kan zelf niet, maar mijn collega
       // wel" verliest juist het bruikbare deel. Alleen voor de herkende
       // antwoorden halen we de volledige tekst op.
-      const teDoen = candidates.slice(0, MAX_KANDIDATEN);
+      const teDoen = nieuw.slice(0, MAX_KANDIDATEN);
       for (const k of teDoen) {
         const vol = await berichtTekst(token, camp.sender_mailbox, k.messageId);
         const tekst = vol ? kiesBerichttekst(vol) : null;
@@ -131,7 +144,7 @@ export default async function handler(req, res) {
       // Alleen als ALLE kandidaten verwerkt zijn. Bleef er een rest over door de
       // begrenzing hierboven, dan is de inbox niet volledig beoordeeld en mag de
       // verzender daar niet op vertrouwen; de volgende ronde pakt de rest.
-      if (candidates.length <= MAX_KANDIDATEN) {
+      if (nieuw.length <= MAX_KANDIDATEN) {
         const nu = new Date().toISOString();
         const { error: sErr } = await supabase.from('outreach_sync_state')
           .upsert({ id: syncKey(camp.id), last_synced_at: nu, updated_at: nu });
@@ -139,7 +152,7 @@ export default async function handler(req, res) {
         regel.scantijd_bijgewerkt = true;
       } else {
         regel.scantijd_bijgewerkt = false;
-        regel.rest = candidates.length - MAX_KANDIDATEN;
+        regel.rest = nieuw.length - MAX_KANDIDATEN;
       }
     } catch (e) {
       console.error('[outreach-inbox-cron]', camp.name, e.message);
