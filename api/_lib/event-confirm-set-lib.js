@@ -48,11 +48,27 @@ export function validateSet(body) {
   // hoort de twijfel de kant van niet-versturen op te vallen.
   const send_mail = body.send_mail === true;
 
+  // ALLEEN DE MAIL, ZONDER DE STATUS AAN TE RAKEN
+  //
+  //   De statuskeuze is een keuzelijst, en die reageert alleen op een WIJZIGING.
+  //   Staat iemand al op 'bevestigd' en wil je de mail nog eens sturen, dan kun
+  //   je die waarde opnieuw aanklikken zonder dat er iets gebeurt. De enige
+  //   uitweg was de status heen en weer zetten, en dan staat er even dat de
+  //   deelnemer niets heeft laten weten, telt de antwoordteller op en springt
+  //   'beantwoord op' naar vandaag. Allemaal onwaar.
+  //
+  //   Met only_mail gaat alleen de mail eruit. De aanroeper hoeft geen answer
+  //   mee te geven: de stand die er al staat is leidend, want dat is precies
+  //   wat we NIET willen wijzigen.
+  if (body.only_mail === true) {
+    return { value: { email, answer: null, send_mail: true, only_mail: true } };
+  }
+
   // Leeg, null of 'none' betekent allemaal: zet het terug op geen antwoord.
   const raw = body.answer === null || body.answer === undefined ? '' : String(body.answer).trim().toLowerCase();
-  if (raw === '' || raw === 'none') return { value: { email, answer: null, send_mail: false } };
+  if (raw === '' || raw === 'none') return { value: { email, answer: null, send_mail: false, only_mail: false } };
   if (!ANSWERS.has(raw)) return { error: 'Invalid answer' };
-  return { value: { email, answer: raw, send_mail } };
+  return { value: { email, answer: raw, send_mail, only_mail: false } };
 }
 
 /**

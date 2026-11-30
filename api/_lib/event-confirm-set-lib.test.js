@@ -3,13 +3,13 @@ import { validateSet, setPatch, magMailVersturen } from './event-confirm-set-lib
 
 describe('validateSet', () => {
   it('accepteert ja en nee', () => {
-    expect(validateSet({ email: 'A@B.com', answer: 'YES' }).value).toEqual({ email: 'a@b.com', answer: 'yes', send_mail: false });
+    expect(validateSet({ email: 'A@B.com', answer: 'YES' }).value).toEqual({ email: 'a@b.com', answer: 'yes', send_mail: false, only_mail: false });
     expect(validateSet({ email: 'a@b.com', answer: 'no' }).value.answer).toBe('no');
   });
 
   it('leest leeg, null en none als terug naar geen antwoord', () => {
     for (const a of ['', null, undefined, 'none', '  ']) {
-      expect(validateSet({ email: 'a@b.com', answer: a }).value).toEqual({ email: 'a@b.com', answer: null, send_mail: false });
+      expect(validateSet({ email: 'a@b.com', answer: a }).value).toEqual({ email: 'a@b.com', answer: null, send_mail: false, only_mail: false });
     }
   });
 
@@ -94,5 +94,32 @@ describe('magMailVersturen', () => {
     expect(magMailVersturen('no')).toBe(false);
     expect(magMailVersturen(null)).toBe(false);
     expect(magMailVersturen('')).toBe(false);
+  });
+});
+
+describe('alleen de mail opnieuw sturen', () => {
+  it('KRITIEK: raakt de status niet aan', () => {
+    // De keuzelijst reageert alleen op een wijziging, dus 'bevestigd' opnieuw
+    // aanklikken deed niets. De uitweg was de status heen en weer zetten, en dan
+    // staat er even dat de deelnemer niets heeft laten weten, telt de
+    // antwoordteller op en springt 'beantwoord op' naar vandaag. Allemaal onwaar.
+    const r = validateSet({ email: 'a@b.com', only_mail: true });
+    expect(r.value).toEqual({ email: 'a@b.com', answer: null, send_mail: true, only_mail: true });
+  });
+
+  it('negeert een meegegeven answer, want de bestaande stand is leidend', () => {
+    // Juist die stand willen we niet wijzigen; de server kijkt naar de rij.
+    expect(validateSet({ email: 'a@b.com', only_mail: true, answer: 'no' }).value.answer).toBeNull();
+    expect(validateSet({ email: 'a@b.com', only_mail: true, answer: 'no' }).value.only_mail).toBe(true);
+  });
+
+  it('alleen een echte true telt, net als bij send_mail', () => {
+    for (const v of ['true', 1, 'yes']) {
+      expect(validateSet({ email: 'a@b.com', answer: 'yes', only_mail: v }).value.only_mail).toBe(false);
+    }
+  });
+
+  it('een ongeldig adres blijft een fout, ook bij opnieuw sturen', () => {
+    expect(validateSet({ email: 'geenadres', only_mail: true }).error).toBeTruthy();
   });
 });

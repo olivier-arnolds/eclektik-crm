@@ -64,7 +64,7 @@ export default async function handler(req, res) {
   try {
     let { data: row, error } = await supabase
       .from(TABLE)
-      .select('id, answer_count, email, first_name, event_slug')
+      .select('id, answer, answer_count, email, first_name, event_slug')
       .eq('email', body.email)
       .maybeSingle();
     if (error) throw error;
@@ -81,6 +81,13 @@ export default async function handler(req, res) {
     // de site aanmeldt staat wel in Leads en had geen rij, dus bij hem ontbrak
     // de keuzelijst. Aanmaken mag alleen als er ECHT een aanmelding ligt.
     if (!row) {
+      // Opnieuw sturen kan alleen als er iets te herhalen valt. Zonder deze rem
+      // zou een lege rij worden aangemaakt die daarna toch op de foutmelding
+      // hieronder stuit, en dan staat er een deelnemer zonder antwoord in de
+      // lijst die er nooit was.
+      if (body.only_mail) {
+        return res.status(404).json({ error: 'Geen bevestiging gevonden om opnieuw te sturen' });
+      }
       if (!reg) return res.status(404).json({ error: 'Geen aanmelding voor dit adres' });
       const { data: nieuw, error: insErr } = await supabase.from(TABLE)
         .insert({
@@ -90,7 +97,7 @@ export default async function handler(req, res) {
           event_slug: reg.event_slug || null,
           marketing_lead_id: reg.lead_id || null,
         })
-        .select('id, answer_count, email, first_name, event_slug').single();
+        .select('id, answer, answer_count, email, first_name, event_slug').single();
       if (insErr) throw insErr;
       row = nieuw;
     }
@@ -101,10 +108,18 @@ export default async function handler(req, res) {
     // De mail EERST, de status DAARNA. Andersom zou een mislukte verzending een
     // rij achterlaten die zegt dat iemand bevestigd is terwijl hij niets heeft
     // gekregen, en daar kijkt niemand meer naar om.
+    // Bij 'alleen de mail' is de stand die er AL staat leidend, want juist die
+    // willen we niet aanraken. Anders is het de stand die nu gekozen wordt.
+    const standVoorMail = body.only_mail ? row.answer : body.answer;
+
     let mailStatus = null;
     if (wilMail) {
-      if (!magMailVersturen(body.answer)) {
-        return res.status(400).json({ error: 'Bij deze status gaat er geen bevestiging mee' });
+      if (!magMailVersturen(standVoorMail)) {
+        return res.status(400).json({
+          error: body.only_mail
+            ? 'Deze deelnemer staat niet op komt of bevestigd, dus er is geen bevestiging om opnieuw te sturen'
+            : 'Bij deze status gaat er geen bevestiging mee',
+        });
       }
       const mail = confirmationMail(slug, row.first_name || reg?.first_name);
       if (!mail) {
@@ -135,7 +150,11 @@ export default async function handler(req, res) {
       mailStatus = { sent: true, id: data?.id || null, event_slug: slug };
     }
 
-    const patch = setPatch({ answer: body.answer, door: authedUser.email || null }, row);
+    // Bij 'alleen de mail' blijven answer, answered_at en de antwoordteller
+    // staan zoals ze waren. Alleen de verzendgegevens hieronder schuiven op.
+    const patch = body.only_mail
+      ? { updated_at: new Date().toISOString() }
+      : setPatch({ answer: body.answer, door: authedUser.email || null }, row);
     if (mailStatus) {
       patch.confirmation_sent_at = new Date().toISOString();
       patch.confirmation_sent_to = row.email;

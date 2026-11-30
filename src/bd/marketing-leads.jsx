@@ -493,6 +493,51 @@ export default function MarketingLeads() {
     }
   };
 
+  // De bevestiging nog een keer sturen, zonder de status aan te raken.
+  //
+  //   WAAROM DIT EEN EIGEN ACTIE IS
+  //     De statuskeuze is een keuzelijst en die reageert alleen op een
+  //     WIJZIGING. Staat iemand al op 'bevestigd', dan doet die waarde opnieuw
+  //     aanklikken niets. De enige uitweg was de status heen en weer zetten, en
+  //     dan staat er even dat de deelnemer niets heeft laten weten, telt de
+  //     antwoordteller op en springt 'beantwoord op' naar vandaag. Drie dingen
+  //     die niet waar zijn, voor een mail die je gewoon nog eens wilde sturen.
+  const stuurOpnieuw = async (email) => {
+    const sleutel = String(email || '').trim().toLowerCase();
+    const rij = eventBevestiging.find(
+      r => String(r.email || '').trim().toLowerCase() === sleutel);
+    const al = rij?.confirmation_sent_at;
+    if (!window.confirm(
+      (al
+        ? `De bevestiging is al verstuurd op ${new Date(al).toLocaleString('nl-NL')}.`
+        : 'Er is nog geen bevestiging verstuurd.')
+      + `\n\nDezelfde bevestiging nog een keer sturen naar ${sleutel}, vanaf olivier@eclectik.co?`
+      + '\n\nDe status en de antwoordteller blijven staan zoals ze nu zijn.',
+    )) return;
+
+    setZetBezig(sleutel);
+    setZetFout(null);
+    try {
+      const resp = await apiFetch('/api/event-confirm-set', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: sleutel, only_mail: true }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || data?.error) throw new Error(data?.error || `status ${resp.status}`);
+      // De bijgewerkte rij van de server gebruiken en niet zelf een tijdstip
+      // verzinnen: dan staat er in beeld wat er werkelijk is opgeslagen.
+      setEventBevestiging(rijen => rijen.map(r => (
+        String(r.email || '').trim().toLowerCase() === sleutel
+          ? { ...r, ...(data?.rij || { confirmation_sent_at: new Date().toISOString() }) }
+          : r)));
+    } catch (e) {
+      setZetFout(`Opnieuw sturen mislukte voor ${sleutel}: ${e.message}`);
+    } finally {
+      setZetBezig(null);
+    }
+  };
+
   // De aanwezigheid bij de user session vastleggen. Gaat via een endpoint, want
   // user_session_invites staat op RLS zonder policies: de tabel draagt per
   // genodigde een token. De frontend leest de view en kan niet schrijven.
@@ -677,7 +722,8 @@ export default function MarketingLeads() {
           bronPerLead={bronPerLead} viaPerLead={viaPerLead} telPerLead={telPerLead}
           campagnesPerAanmelding={campagnesPerAanmelding}
           bevestigingPerMail={bevestigingPerMail}
-          onZetTelefoon={zetTelefoon} onZetAntwoord={zetAntwoord} zetBezig={zetBezig}
+          onZetTelefoon={zetTelefoon} onZetAntwoord={zetAntwoord}
+          onStuurOpnieuw={stuurOpnieuw} zetBezig={zetBezig}
           onVoegContactToe={voegContactToe}
           expanded={expanded} activity={activity} busyId={busyId}
           onToggle={toggleExpand} onPromote={promote} onArchive={archive}
@@ -697,7 +743,7 @@ export default function MarketingLeads() {
 //   suggereren die niet klopt.
 function AanmeldingenBlok({
   blok, statusFilter, ingeklapt, onWissel, leadById, bronPerLead, viaPerLead, telPerLead,
-  campagnesPerAanmelding, bevestigingPerMail, onZetTelefoon, onZetAntwoord, zetBezig,
+  campagnesPerAanmelding, bevestigingPerMail, onZetTelefoon, onZetAntwoord, onStuurOpnieuw, zetBezig,
   expanded, activity, busyId, onToggle, onPromote, onArchive, onReactivate,
   onVoegContactToe, th, td,
 }) {
@@ -789,6 +835,7 @@ function AanmeldingenBlok({
                   bevestiging={toonCampagne ? (bevestigingPerMail[sleutel] || null) : null}
                   toonBevestiging={toonCampagne}
                   onZetAntwoord={onZetAntwoord}
+                  onStuurOpnieuw={onStuurOpnieuw}
                   zetBezig={zetBezig === sleutel}
                   expanded={expanded === lead.id}
                   activityRows={activity[lead.id]}
@@ -952,7 +999,7 @@ function TelefoonCel({ lead, telefoon, onZet, td }) {
 //   vroeger alleen bij wie een uitnodiging had, en daardoor ontbrak hij juist
 //   bij wie zich net via de site had aangemeld. Het endpoint maakt de rij aan
 //   zodra je kiest.
-function BevestigingKeuze({ lead, bevestiging, onZetAntwoord, zetBezig }) {
+function BevestigingKeuze({ lead, bevestiging, onZetAntwoord, onStuurOpnieuw, zetBezig }) {
   return (
     <>
       <select
@@ -995,6 +1042,20 @@ function BevestigingKeuze({ lead, bevestiging, onZetAntwoord, zetBezig }) {
           title={`Bevestigingsmail verstuurd op ${new Date(bevestiging.confirmation_sent_at).toLocaleString('nl-NL')}`}>
           ✉
         </span>
+      )}
+      {/* Opnieuw sturen. Alleen bij een stand waar een bevestiging bij hoort:
+          bij 'kan niet' of zonder antwoord klopt een bevestigde stoel nooit.
+          Een eigen knop en geen tweede klik op de keuzelijst, want die reageert
+          alleen op een wijziging en doet bij dezelfde waarde niets. */}
+      {(bevestiging?.answer === 'confirmed' || bevestiging?.answer === 'yes') && (
+        <button
+          className="btn-ghost tiny"
+          disabled={zetBezig}
+          onClick={(e) => { e.stopPropagation(); onStuurOpnieuw?.(bevestiging?.email || lead.email); }}
+          title="Dezelfde bevestiging nog een keer sturen. Status en tellers blijven staan."
+          style={{ fontSize: 10, marginLeft: 4, padding: '0 4px' }}>
+          ↻
+        </button>
       )}
       {bevestiging?.answer_count > 1 && (
         <span title={`${bevestiging.answer_count} keer geantwoord, dit is het laatste`}
@@ -1074,7 +1135,7 @@ function OutreachStatusChips({ statussen }) {
   );
 }
 
-function LeadRow({ lead, bron, datumWijktAf, via, campagnes, outreachStatussen, bmai, kolomAantal, telefoon, onZetTelefoon, bevestiging, toonBevestiging, onZetAntwoord, zetBezig, expanded, activityRows, busy, onToggle, onPromote, onArchive, onReactivate, onVoegContactToe, td }) {
+function LeadRow({ lead, bron, datumWijktAf, via, campagnes, outreachStatussen, bmai, kolomAantal, telefoon, onZetTelefoon, bevestiging, toonBevestiging, onZetAntwoord, onStuurOpnieuw, zetBezig, expanded, activityRows, busy, onToggle, onPromote, onArchive, onReactivate, onVoegContactToe, td }) {
   return (
     <>
       <tr onClick={onToggle} style={{ cursor: 'pointer' }}>
@@ -1115,7 +1176,7 @@ function LeadRow({ lead, bron, datumWijktAf, via, campagnes, outreachStatussen, 
               bij de campagnechip, dus hier botsen ze niet meer. */}
           {toonBevestiging && (
             <BevestigingKeuze lead={lead} bevestiging={bevestiging}
-              onZetAntwoord={onZetAntwoord} zetBezig={zetBezig} />
+              onZetAntwoord={onZetAntwoord} onStuurOpnieuw={onStuurOpnieuw} zetBezig={zetBezig} />
           )}
           {/* De status uit de outreachcampagne. In het outreachblok is dit het
               enige dat hier staat, en dan is het de uitkomst: afspraak,

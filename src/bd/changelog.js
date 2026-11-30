@@ -23,6 +23,30 @@ export const CURRENT_VERSION = '1.159.1';
 
 export const CHANGELOG = [
   {
+    version: '1.170.0',
+    date: '2026-11-30T10:10:00Z',
+    author: 'Olivier Arnolds (via Claude)',
+    type: 'feature',
+    title: 'Bevestiging opnieuw sturen zonder de status aan te raken',
+    summary:
+      'Stond iemand al op bevestigd, dan deed die waarde opnieuw aanklikken niets: een keuzelijst reageert alleen op een wijziging. Er staat nu een knopje naast.',
+    changes: [
+      'Een rondje achter de keuzelijst, alleen zichtbaar bij komt of bevestigd. Bij kan niet of zonder antwoord klopt een bevestigde stoel nooit.',
+      'De status, de antwoordteller en de datum beantwoord-op blijven staan. Alleen de verzenddatum van de mail schuift op.',
+      'De enige uitweg was tot nu toe de status heen en weer zetten. Dan staat er even dat de deelnemer niets heeft laten weten, telt de teller op en springt beantwoord-op naar vandaag. Drie dingen die niet waar zijn, voor een mail die je gewoon nog eens wilde sturen.',
+      'De bevestigingsvraag noemt wanneer de vorige verstuurd is, zodat je niet per ongeluk een derde of vierde stuurt.',
+      'Er wordt geen lege deelnemersrij meer aangemaakt als er niets te herhalen valt.',
+    ],
+    files: [
+      'src/bd/marketing-leads.jsx',
+      'api/event-confirm-set.js',
+      'api/_lib/event-confirm-set-lib.js',
+      'api/_lib/event-confirm-set-lib.test.js',
+    ],
+    gitTag: 'v1.170.0',
+    rollback: 'git revert naar v1.169.1.',
+  },
+  {
     version: '1.169.1',
     date: '2026-11-29T20:50:00Z',
     author: 'Olivier Arnolds (via Claude)',
