@@ -46,6 +46,13 @@ export function bodyForStep(c, step) {
 // wel stap 3 op, maar bodyForStep geeft dan niets terug en de selectie slaat de
 // prospect over met de reden 'tekst ontbreekt'. Er gaat dus nooit een lege mail
 // uit; het staat alleen in de overgeslagen-redenen.
+// De statussen waarin iemand nog een bericht kan krijgen. De runner selecteert
+// hierop; stepForStatus vertaalt ze naar een stap. Die twee hoorden altijd al
+// bij elkaar, maar stonden los: bij het toevoegen van bericht 3 (v1.166.0) kreeg
+// stepForStatus 'msg2_sent' erbij en de selectie in de runner niet. Bericht 3
+// ging daardoor nooit uit, en dat viel niemand op omdat overslaan geen fout is.
+export const STATUSSEN_IN_REEKS = ['queued', 'msg1_sent', 'msg2_sent'];
+
 export function stepForStatus(status) {
   if (status === 'queued') return 1;
   if (status === 'msg1_sent') return 2;

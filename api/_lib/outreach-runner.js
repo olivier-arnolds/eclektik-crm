@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import {
   selectSendable, statusAfterSend, outreachTextToHtml, companyKey, STALE_HOURS,
+  STATUSSEN_IN_REEKS,
 } from './outreach-send-lib.js';
 import { senderNameFor } from '../../src/lib/senders.js';
 import { signatureFor } from '../../src/lib/signatures.js';
@@ -157,7 +158,7 @@ export async function runOutreachBatch({
     .select('id,email,email_domain,company,status,next_action_at,last_inbound_at,priority_tier,outreach_prio,unsubscribe_token,msg1_subject,msg1_body,msg2_subject,msg2_body,msg3_subject,msg3_body,linkedin_url,linkedin_provider_id')
     .eq('campaign_id', campaign_id)
     .eq('is_reserve', false)
-    .in('status', ['queued', 'msg1_sent'])
+    .in('status', STATUSSEN_IN_REEKS)
     .or(`next_action_at.is.null,next_action_at.lte.${now.toISOString()}`)
     .limit(1000);
   if (dErr) return fout(500, 'kandidaten ophalen: ' + dErr.message);

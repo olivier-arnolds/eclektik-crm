@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  subjectForStep, stepForStatus, selectSendable, statusAfterSend, STALE_HOURS, bodyForStep,
+  subjectForStep, stepForStatus, selectSendable, statusAfterSend, STALE_HOURS, bodyForStep, STATUSSEN_IN_REEKS,
 } from './outreach-send-lib.js';
 import { linkifyBareUrls, outreachTextToHtml } from '../../src/lib/outreach-html.js';
 
@@ -552,5 +552,16 @@ describe('de per-bedrijf-regel uitzetten', () => {
     const { batch, skipped } = selectSendable(zelfdeBedrijf(5), { ...base, maxPerCompanyPerWeek: 2 });
     expect(batch).toHaveLength(2);
     expect(skipped['max per bedrijf deze week']).toBe(3);
+  });
+});
+
+describe('STATUSSEN_IN_REEKS', () => {
+  it('KRITIEK: de runner selecteert elke status waar een stap bij hoort', () => {
+    // Bij bericht 3 kreeg stepForStatus 'msg2_sent' erbij en de selectie in de
+    // runner niet. Bericht 3 ging daardoor nooit uit, zonder foutmelding.
+    const alle = ['queued', 'msg1_sent', 'msg2_sent', 'msg3_sent', 'replied', 'referred', 'bounced', 'opted_out'];
+    for (const s of alle) {
+      expect(STATUSSEN_IN_REEKS.includes(s), s).toBe(stepForStatus(s) !== null);
+    }
   });
 });

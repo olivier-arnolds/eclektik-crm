@@ -23,6 +23,28 @@ export const CURRENT_VERSION = '1.159.1';
 
 export const CHANGELOG = [
   {
+    version: '1.171.1',
+    date: '2026-11-30T14:35:00Z',
+    author: 'Olivier Arnolds (via Claude)',
+    type: 'fix',
+    title: 'Bericht 3 van een outreachreeks ging nooit uit',
+    summary:
+      'De verzender selecteerde alleen contacten die op bericht 1 of 2 wachtten. Wie bericht 2 al had, kwam nooit meer in beeld, dus bericht 3 vertrok niet.',
+    changes: [
+      'Bij het toevoegen van bericht 3 (v1.166.0) kreeg de stapbepaling de stand bericht-2-verstuurd erbij, maar de selectie van de verzender niet. Overslaan is geen fout, dus niemand zag het.',
+      'Beide lezen nu uit dezelfde lijst, met een test die faalt zodra ze weer uit elkaar lopen.',
+      'De 18 AE-contacten met een bericht 3 zijn ingepland op dinsdag 1 december 09:00, zodat de tekst nog nagelezen kan worden. Daarna maximaal 12 per dag.',
+      'Campagnes zonder bericht 3 merken hier niets van: daar slaat de verzender de stap over met de reden dat de tekst ontbreekt.',
+    ],
+    files: [
+      'api/_lib/outreach-runner.js',
+      'api/_lib/outreach-send-lib.js',
+      'api/_lib/outreach-send-lib.test.js',
+      'sql/data_ae_bericht3_inplannen_2026-11-30.sql',
+    ],
+    gitTag: 'v1.171.1',
+  },
+  {
     version: '1.171.0',
     date: '2026-11-30T14:50:00Z',
     author: 'Olivier Arnolds (via Claude)',
