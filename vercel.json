@@ -48,6 +48,10 @@
     {
       "path": "/api/outreach-linkedin-scan-cron",
       "schedule": "0 6 * * 1-5"
+    },
+    {
+      "path": "/api/bewaking-cron",
+      "schedule": "30 6 * * 1-5"
     }
   ]
 }

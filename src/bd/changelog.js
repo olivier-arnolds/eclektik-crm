@@ -23,6 +23,31 @@ export const CURRENT_VERSION = '1.159.1';
 
 export const CHANGELOG = [
   {
+    version: '1.171.0',
+    date: '2026-11-30T14:50:00Z',
+    author: 'Olivier Arnolds (via Claude)',
+    type: 'feature',
+    title: 'Bewakingstaak: een mail als er iets stilstaat',
+    summary:
+      'Elke werkdag om 07:30 kijkt de CRM of de campagnes en de contentkalender doen wat ze moeten doen. Staat er iets stil of dreigt het, dan krijgt Olivier een mail. Loopt alles, dan komt er niets.',
+    changes: [
+      'Staat stil: de inbox van een campagne is langer dan twaalf uur niet gescand, waardoor opvolgmails blijven liggen. Of er is een hele werkdag niets verstuurd terwijl er mensen aan de beurt zijn. Of een ingepland contentitem is niet verschenen.',
+      'Let op: een campagne haalt met de huidige dagcap de stopdatum niet. De mail noemt hoeveel mensen hun volgende bericht dan niet meer krijgen.',
+      'Wacht op jou: antwoorden die beoordeeld moeten worden en doorverwijzingen zonder keuze. Die staan in de mail als er toch een gaat, maar zetten zelf geen mail in gang. Bewust geparkeerde zaken zouden anders elke ochtend terugkomen, en dan leer je de mail negeren.',
+      'De regels kijken naar uitkomsten, niet naar foutmeldingen: had er iets moeten gebeuren, en is het gebeurd? De stilstand bij AE EMEA sinds 27 november gaf geen enkele fout, en werd bij de eerste proefrun meteen gevonden.',
+      'Kan de bewaking zelf iets niet controleren, dan is dat ook een melding. Anders betekent geen mail niet meer dat alles liep.',
+      'Elke run schrijft een regel in de Vercel-logs, ook als alles goed is.',
+    ],
+    files: [
+      'api/bewaking-cron.js',
+      'api/_lib/bewaking-lib.js',
+      'api/_lib/bewaking-lib.test.js',
+      'api/_lib/bewaking-data.js',
+      'vercel.json',
+    ],
+    gitTag: 'v1.171.0',
+  },
+  {
     version: '1.170.2',
     date: '2026-11-30T14:40:00Z',
     author: 'Olivier Arnolds (via Claude)',
