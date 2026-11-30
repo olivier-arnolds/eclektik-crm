@@ -23,6 +23,28 @@ export const CURRENT_VERSION = '1.159.1';
 
 export const CHANGELOG = [
   {
+    version: '1.170.2',
+    date: '2026-11-30T14:40:00Z',
+    author: 'Olivier Arnolds (via Claude)',
+    type: 'fix',
+    title: 'Doorverwijzingenlijst toonde ook verstuurde mails',
+    summary:
+      'Elk bericht kreeg standaard de stand open, ook elke uitgaande mail. Van de 88 open doorverwijzingen noemden er maar 24 echt iemand.',
+    changes: [
+      'Alleen een antwoord dat een naam of adres noemt, krijgt nog de stand open. De classificatie zet die nu zelf, in plaats van op een standaardwaarde te leunen.',
+      'De werklijst in de Outreach-tab toont alleen rijen waar echt iemand genoemd wordt, ook voor de rijen die al verkeerd stonden.',
+      'Database: referral_status is niet langer verplicht en heeft geen standaard meer. De 64 rijen zonder doorverwijzing gaan van open naar leeg. Backup in _dq_backup_outreach_message_20261130.',
+      'De migratie van 27 november stond niet in sql/; die is nu alsnog vastgelegd in hetzelfde bestand.',
+    ],
+    files: [
+      'api/_lib/outreach-classify-apply.js',
+      'api/_lib/outreach-classify-apply.test.js',
+      'src/bd/marketing-outreach.jsx',
+      'sql/schema_referral_status_alleen_bij_verwijzing_2026-11-30.sql',
+    ],
+    gitTag: 'v1.170.2',
+  },
+  {
     version: '1.170.1',
     date: '2026-11-30T14:15:00Z',
     author: 'Olivier Arnolds (via Claude)',

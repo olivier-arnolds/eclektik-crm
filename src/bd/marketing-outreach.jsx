@@ -282,6 +282,9 @@ export default function MarketingOutreach() {
         .select('id,contact_id,referral_name,referral_email,classification,sent_or_received_at,from_address')
         .eq('campaign_id', camp.id)
         .eq('referral_status', 'open')
+        // Alleen rijen waar echt iemand genoemd wordt. Tot 30 november stond
+        // 'open' als standaard op elk bericht, ook op verstuurde mails.
+        .or('referral_name.not.is.null,referral_email.not.is.null')
         .order('sent_or_received_at', { ascending: false });
       setVerwijzingen(dv || []);
 

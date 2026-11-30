@@ -80,6 +80,26 @@ export function alleenNieuwe(candidates, seen) {
 }
 
 /**
+ * De doorverwijzingsvelden voor een nieuw inbound bericht.
+ *
+ * referral_status krijgt ALLEEN 'open' als er echt iemand genoemd wordt. Tot
+ * 30 november 2026 stond 'open' als standaardwaarde op de kolom, waardoor elk
+ * bericht, ook elke verstuurde mail, als open doorverwijzing telde: 58
+ * uitgaande berichten in de werklijst. Zonder doorverwijzing laten we het veld
+ * weg; de kolom staat sinds sql/schema_referral_status_alleen_bij_verwijzing
+ * op null als standaard.
+ */
+export function verwijzingVelden(cls) {
+  const naam = cls?.referral_name || null;
+  const email = cls?.referral_email || null;
+  return {
+    referral_name: naam,
+    referral_email: email,
+    ...(naam || email ? { referral_status: 'open' } : {}),
+  };
+}
+
+/**
  * @param {object} o  supabase, campaignId, candidates
  * @returns {{fout: string}|{stats: object, details: Array}}
  */
@@ -137,8 +157,7 @@ export async function verwerkKandidaten({ supabase, campaignId, candidates }) {
       // Los van de classificatie opgeslagen, want een afwezigheidsbericht mag
       // tegelijk een collega noemen. Die twee stonden elkaar in de weg: een
       // antwoord kreeg een label en de doorverwijzing viel eruit.
-      referral_name: cls?.referral_name || null,
-      referral_email: cls?.referral_email || null,
+      ...verwijzingVelden(cls),
       match_method: c.matchMethod || null,
       bounced_at: c.isBounce ? (c.receivedAt || new Date().toISOString()) : null,
     });

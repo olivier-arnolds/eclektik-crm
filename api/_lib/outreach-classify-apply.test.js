@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { alleenNieuwe, bekendeBerichten } from './outreach-classify-apply.js';
+import { alleenNieuwe, bekendeBerichten, verwijzingVelden } from './outreach-classify-apply.js';
 
 const k = (messageId, internetMessageId = null) => ({ messageId, internetMessageId });
 
@@ -67,5 +67,24 @@ describe('bekendeBerichten', () => {
   it('geeft een fout door in plaats van alles als nieuw te behandelen', async () => {
     const client = { from: () => ({ select: () => ({ eq: () => ({ in: async () => ({ data: null, error: { message: 'kapot' } }) }) }) }) };
     expect((await bekendeBerichten(client, [k('g1')])).fout).toMatch(/kapot/);
+  });
+});
+
+describe('verwijzingVelden', () => {
+  it('KRITIEK: zonder doorverwijzing geen open status', () => {
+    // De kolom had 'open' als standaard, en zo stond elke verstuurde mail in
+    // de werklijst met doorverwijzingen.
+    for (const cls of [null, {}, { classification: 'interested' }, { referral_name: '', referral_email: null }]) {
+      const v = verwijzingVelden(cls);
+      expect(v).not.toHaveProperty('referral_status');
+      expect(v.referral_name).toBeNull();
+    }
+  });
+
+  it('een genoemde collega is een open doorverwijzing, ook met alleen een naam of alleen een adres', () => {
+    expect(verwijzingVelden({ referral_name: 'Ana' }).referral_status).toBe('open');
+    expect(verwijzingVelden({ referral_email: 'ana@x.com' }).referral_status).toBe('open');
+    expect(verwijzingVelden({ classification: 'ooo', referral_name: 'Ana', referral_email: 'ana@x.com' }))
+      .toEqual({ referral_name: 'Ana', referral_email: 'ana@x.com', referral_status: 'open' });
   });
 });
