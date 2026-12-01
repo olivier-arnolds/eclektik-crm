@@ -214,12 +214,17 @@ function adaptCalEvent(row) {
 export const FETCH_LIMITS = {
   companies: 20000,
   contacts: 20000,
-  leads: 500,
-  opportunities: 500,
-  follow_ups: 500,
-  tasks: 500,
+  // Sinds 1 december 2026 gepagineerd en op 20000, net als contacten. Taken
+  // stonden op 500 met een gewone .limit(); toen de tabel precies 500 rijen
+  // telde, ging de waarschuwing aan en de volgende taak zou stil zijn
+  // weggevallen. Een vaste lage grens per tabel is een tijdbom bij een
+  // groeiende tabel; pagineren kost bij deze aantallen niets.
+  leads: 20000,
+  opportunities: 20000,
+  follow_ups: 20000,
+  tasks: 20000,
   comms: 5000,
-  calendar_events: 500,
+  calendar_events: 20000,
 }
 
 // PostgREST caps a single response at the server-side max-rows setting
@@ -272,15 +277,18 @@ export function usePipelineData() {
       // anders verdwijnen rijen zodra de tabel >1000 wordt (Glint-import aug 2026).
       fetchAllRows(() => supabase.from('companies').select('*').order('id', { ascending: true }), FETCH_LIMITS.companies).then(data => ({ data })),
       fetchAllRows(() => supabase.from('contacts').select('*').order('id', { ascending: true }), FETCH_LIMITS.contacts).then(data => ({ data })),
-      supabase.from('leads').select('*').order('updated_at', { ascending: false }).limit(FETCH_LIMITS.leads),
-      supabase.from('opportunities').select('*').order('updated_at', { ascending: false }).limit(FETCH_LIMITS.opportunities),
-      supabase.from('follow_ups').select('*').order('due_date', { ascending: false }).limit(FETCH_LIMITS.follow_ups),
-      supabase.from('tasks').select('*').order('due_date', { ascending: false }).limit(FETCH_LIMITS.tasks),
+      fetchAllRows(() => supabase.from('leads').select('*').order('updated_at', { ascending: false }).order('id', { ascending: true }), FETCH_LIMITS.leads).then(data => ({ data })),
+      fetchAllRows(() => supabase.from('opportunities').select('*').order('updated_at', { ascending: false }).order('id', { ascending: true }), FETCH_LIMITS.opportunities).then(data => ({ data })),
+      fetchAllRows(() => supabase.from('follow_ups').select('*').order('due_date', { ascending: false }).order('id', { ascending: true }), FETCH_LIMITS.follow_ups).then(data => ({ data })),
+      // Tweede sortering op id: veel taken delen een vervaldatum (of hebben er
+      // geen), en zonder vaste volgorde kan een rij bij het pagineren op twee
+      // pagina's of op geen enkele belanden.
+      fetchAllRows(() => supabase.from('tasks').select('*').order('due_date', { ascending: false }).order('id', { ascending: true }), FETCH_LIMITS.tasks).then(data => ({ data })),
       // LinkedIn wordt LIVE uit Unipile gehaald (zie lane-comms.jsx), niet uit
       // deze DB-cache — dus laten we die rijen hier weg. Scheelt duizenden
       // overbodige rijen en houdt de comms-fetch klein (alleen email/teams/etc.).
       fetchAllRows(() => supabase.from('comms').select('*').neq('channel', 'linkedin').order('sent_at', { ascending: false }), FETCH_LIMITS.comms).then(data => ({ data })),
-      supabase.from('calendar_events').select('*').order('start_at', { ascending: false }).limit(FETCH_LIMITS.calendar_events),
+      fetchAllRows(() => supabase.from('calendar_events').select('*').order('start_at', { ascending: false }).order('id', { ascending: true }), FETCH_LIMITS.calendar_events).then(data => ({ data })),
       supabase.from('tags').select('*'),
       // contact_tags pagen: na de Glint-import >1000 koppelingen, anders vielen
       // de laatst ingevoegde (prio-)tags buiten de 1000-cap (toonden 0).

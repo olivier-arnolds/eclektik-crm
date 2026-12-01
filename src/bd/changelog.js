@@ -23,6 +23,22 @@ export const CURRENT_VERSION = '1.159.1';
 
 export const CHANGELOG = [
   {
+    version: '1.171.2',
+    date: '2026-12-01T08:00:00Z',
+    author: 'Olivier Arnolds (via Claude)',
+    type: 'fix',
+    title: 'Waarschuwing "limiet bereikt voor tasks (500)" opgelost',
+    summary:
+      'De app laadde maximaal 500 taken, en er staan er nu precies 500. Bij dat aantal ging de waarschuwing aan, en de volgende taak zou stil uit beeld zijn verdwenen.',
+    changes: [
+      'Taken worden nu in pagina\'s opgehaald, tot 20.000, net als contacten en bedrijven.',
+      'Leads, opportunities, follow-ups en agenda-items stonden op dezelfde vaste grens van 500. Die gaan nu op dezelfde manier, zodat dit niet over een paar maanden bij de volgende tabel gebeurt.',
+      'Bij het pagineren is een tweede sortering op id toegevoegd. Veel taken delen een vervaldatum, en zonder vaste volgorde kan een rij op twee pagina\'s of op geen enkele landen.',
+    ],
+    files: ['src/hooks/usePipelineData.js'],
+    gitTag: 'v1.171.2',
+  },
+  {
     version: '1.171.1',
     date: '2026-11-30T14:35:00Z',
     author: 'Olivier Arnolds (via Claude)',
