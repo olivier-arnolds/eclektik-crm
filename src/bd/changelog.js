@@ -23,6 +23,22 @@ export const CURRENT_VERSION = '1.159.1';
 
 export const CHANGELOG = [
   {
+    version: '1.172.1',
+    date: '2026-12-01T10:20:00Z',
+    author: 'Olivier Arnolds (via Claude)',
+    type: 'fix',
+    title: 'Bericht 3 werd door de database geweigerd',
+    summary:
+      'De database liet bij verstuurde berichten alleen stap 1 en 2 toe. Elke poging om bericht 3 te versturen werd geweigerd, en de verzender las dat als "al gedaan" en ging stil door.',
+    changes: [
+      'Stap 3 is nu toegestaan. Dezelfde gemiste plek als bij v1.171.1, maar dan in de database in plaats van in de code.',
+      'Een geweigerde verzending telt alleen nog als al gedaan bij een echte dubbele claim. Elke andere weigering is een fout en komt in de logs. Daardoor was dit de hele ochtend onzichtbaar.',
+      'De 18 AE-contacten gaan vandaag alsnog uit, verspreid over de rest van de dag binnen de dagcap van 12.',
+    ],
+    files: ['api/_lib/outreach-runner.js', 'api/_lib/outreach-send-lib.test.js', 'sql/schema_outreach_message_stap3_2026-12-01.sql'],
+    gitTag: 'v1.172.1',
+  },
+  {
     version: '1.172.0',
     date: '2026-12-01T10:05:00Z',
     author: 'Olivier Arnolds (via Claude)',

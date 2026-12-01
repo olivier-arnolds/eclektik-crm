@@ -9,6 +9,11 @@ import { addUtmToPlainText, slugify, UTM_BRONNEN } from '../../src/lib/utm.js';
 import { dagcapVanaf } from '../../src/lib/verzenddag.js';
 import { sendLinkedInDM } from './unipile-dm.js';
 
+/** Is dit een botsing op een unieke index? Postgres-code 23505. */
+export function isUniekeBotsing(err) {
+  return String(err?.code || '') === '23505';
+}
+
 // Kern van job A: kiest wie er nu een bericht krijgt en verstuurt het.
 //
 // Apart van het endpoint omdat ER TWEE AANROEPERS ZIJN: de knop 'verstuur batch'
@@ -304,7 +309,17 @@ export async function runOutreachBatch({
       })
       .select('id').single();
     if (claimErr) {
-      stats.claimed_elsewhere++;
+      // Alleen een botsing op de unieke index (23505) betekent dat een andere
+      // run deze stap al deed. Elke andere weigering is een echte fout en moet
+      // zichtbaar zijn. Tot 1 december 2026 telde ALLES hier als 'al gedaan':
+      // de database liet stap 3 niet toe, elke claim op bericht 3 werd
+      // geweigerd, en de cron meldde rustig 0 verstuurd zonder één foutregel.
+      if (isUniekeBotsing(claimErr)) {
+        stats.claimed_elsewhere++;
+      } else {
+        stats.failed++;
+        failures.push({ contact_id: c.id, step: item.step, error: `claim geweigerd: ${claimErr.message}` });
+      }
       continue;
     }
 

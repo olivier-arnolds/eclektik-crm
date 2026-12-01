@@ -565,3 +565,15 @@ describe('STATUSSEN_IN_REEKS', () => {
     }
   });
 });
+
+describe('isUniekeBotsing (outreach-runner.js)', () => {
+  it('KRITIEK: alleen een unieke botsing telt als al gedaan', async () => {
+    // Een geweigerde claim om een andere reden (zoals een check-constraint die
+    // stap 3 niet kende) werd stil als 'al gedaan' geteld. Bericht 3 ging zo
+    // nooit uit, zonder foutmelding.
+    const { isUniekeBotsing } = await import('./outreach-runner.js');
+    expect(isUniekeBotsing({ code: '23505' })).toBe(true);
+    expect(isUniekeBotsing({ code: '23514', message: 'violates check constraint' })).toBe(false);
+    expect(isUniekeBotsing(null)).toBe(false);
+  });
+});
