@@ -1745,13 +1745,14 @@ export default function MarketingOutreach() {
                       title={r.outcome
                         ? 'Gekozen uitkomst. Terugzetten op leeg draait de keuze terug; de reeks blijft gestopt.'
                         : `${uitkomstKeuzes(campaign.doel)[0].label} zet deze persoon ook in de tab Leads. `
-                          + 'Allebei de keuzes stoppen de opvolgmail.'}
+                          + 'Elke keuze stopt de opvolgmail.'}
                       style={{
                         font: 'inherit', fontSize: 12, padding: '1px 4px', borderRadius: 4,
                         border: '0.5px solid var(--sep)', cursor: 'pointer',
                         background: POSITIEVE_UITKOMST.has(r.outcome) ? 'rgba(22,163,74,0.14)' : 'transparent',
                         color: POSITIEVE_UITKOMST.has(r.outcome) ? '#15803d'
-                          : r.outcome === 'geen_interesse' ? 'var(--text-3)' : 'var(--text-2)',
+                          : r.outcome === 'geen_interesse' ? 'var(--text-3)'
+                          : r.outcome === 'via_doorverwijzing' ? '#0e7490' : 'var(--text-2)',
                         fontWeight: POSITIEVE_UITKOMST.has(r.outcome) ? 500 : 400,
                       }}>
                       <option value="">-</option>

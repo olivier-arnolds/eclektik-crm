@@ -73,20 +73,20 @@ describe('weergaveVanProspect', () => {
 describe('uitkomstKeuzes', () => {
   it('KRITIEK: een eventcampagne zegt aangemeld, geen afspraak', () => {
     // Bij een uitnodiging voor een event plan je geen gesprek, je meldt je aan.
-    expect(uitkomstKeuzes('aanmelding').map(k => k.label)).toEqual(['Aangemeld', 'Geen interesse']);
+    expect(uitkomstKeuzes('aanmelding').map(k => k.label)).toEqual(['Aangemeld', 'Geen interesse', 'Via doorverwezen contact']);
   });
 
   it('KRITIEK: de WAARDE verschilt ook, niet alleen het label', () => {
     // Alleen het label omzetten leest prettig in de tab en verkeerd in een
     // jaaroverzicht: daar staat dan 'afspraak' bij iemand die zich enkel heeft
     // aangemeld, en juist dat verschil wil je tellen.
-    expect(uitkomstKeuzes('aanmelding').map(k => k.waarde)).toEqual(['aanmelding', 'geen_interesse']);
-    expect(uitkomstKeuzes('afspraak').map(k => k.waarde)).toEqual(['afspraak', 'geen_interesse']);
+    expect(uitkomstKeuzes('aanmelding').map(k => k.waarde)).toEqual(['aanmelding', 'geen_interesse', 'via_doorverwijzing']);
+    expect(uitkomstKeuzes('afspraak').map(k => k.waarde)).toEqual(['afspraak', 'geen_interesse', 'via_doorverwijzing']);
   });
 
   it('een gewone campagne zegt afspraak', () => {
-    expect(uitkomstKeuzes('afspraak').map(k => k.label)).toEqual(['Afspraak', 'Geen interesse']);
-    expect(uitkomstKeuzes(null).map(k => k.label)).toEqual(['Afspraak', 'Geen interesse']);
+    expect(uitkomstKeuzes('afspraak').map(k => k.label)).toEqual(['Afspraak', 'Geen interesse', 'Via doorverwezen contact']);
+    expect(uitkomstKeuzes(null).map(k => k.label)).toEqual(['Afspraak', 'Geen interesse', 'Via doorverwezen contact']);
   });
 
   it('weergaveVanProspect leest de waarde zelf, zonder de campagne erbij', () => {
@@ -97,5 +97,15 @@ describe('uitkomstKeuzes', () => {
 
   it('een aanmelding kleurt groen, net als een afspraak', () => {
     expect(weergaveVanProspect({ outcome: 'aanmelding' }).kleur).toBe('#15803d');
+  });
+});
+
+describe('via doorverwezen contact', () => {
+  it('staat in de lijst bij elk doel en leest als uitkomst, niet als status', () => {
+    for (const d of ['afspraak', 'aanmelding', null]) {
+      expect(uitkomstKeuzes(d).map(k => k.waarde)).toContain('via_doorverwijzing');
+    }
+    expect(weergaveVanProspect({ status: 'done', outcome: 'via_doorverwijzing' }))
+      .toEqual({ tekst: 'via doorverwijzing', kleur: '#0891b2', isUitkomst: true });
   });
 });

@@ -114,3 +114,14 @@ describe('een prospect zonder e-mailadres', () => {
     expect(lead.activity.event).toBe('outreach_meeting');
   });
 });
+
+describe('via doorverwezen contact', () => {
+  it('is een geldige uitkomst, stopt de reeks en maakt geen lead', () => {
+    const ID2 = '3e9c7a51-8d42-4f16-b0c3-5a7e2d916f48';
+    expect(validateOutcome({ id: ID2, outcome: 'via_doorverwijzing' }))
+      .toEqual({ value: { id: ID2, outcome: 'via_doorverwijzing' } });
+    expect(outcomePatch({ outcome: 'via_doorverwijzing', door: 'm@e.co' }).status).toBe('done');
+    // De lead is de collega naar wie verwezen werd, niet deze persoon.
+    expect(UITKOMSTEN_MET_LEAD.has('via_doorverwijzing')).toBe(false);
+  });
+});

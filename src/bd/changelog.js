@@ -23,6 +23,25 @@ export const CURRENT_VERSION = '1.159.1';
 
 export const CHANGELOG = [
   {
+    version: '1.172.0',
+    date: '2026-12-01T10:05:00Z',
+    author: 'Olivier Arnolds (via Claude)',
+    type: 'feature',
+    title: 'Uitkomst "Via doorverwezen contact" in de outreach',
+    summary:
+      'Een vierde keuze in de uitkomstlijst: deze persoon niet, maar hij of zij wees naar een collega en via die collega loopt het verder.',
+    changes: [
+      'Gevraagd voor Microsoft Account Executives 2026, beschikbaar in elke campagne, want doorverwijzingen komen overal voor.',
+      'Stopt de opvolgmails zoals de andere keuzes. Maakt geen lead aan: de lead is de collega, en die staat als eigen prospect in de campagne.',
+      'In de lijst in een eigen kleur, zodat je hem onderscheidt van geen interesse.',
+    ],
+    files: [
+      'src/lib/outreach-status.js', 'api/_lib/outreach-outcome-lib.js', 'src/bd/marketing-outreach.jsx',
+      'sql/schema_outreach_outcome_via_doorverwijzing_2026-12-01.sql',
+    ],
+    gitTag: 'v1.172.0',
+  },
+  {
     version: '1.171.2',
     date: '2026-12-01T08:00:00Z',
     author: 'Olivier Arnolds (via Claude)',

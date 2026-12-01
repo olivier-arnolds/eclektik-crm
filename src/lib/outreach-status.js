@@ -72,12 +72,14 @@ export const OUTCOME_KORT = {
   afspraak: 'afspraak',
   aanmelding: 'aangemeld',
   geen_interesse: 'geen interesse',
+  via_doorverwijzing: 'via doorverwijzing',
 };
 
 export const OUTCOME_LABEL = {
   afspraak: 'Afspraak',
   aanmelding: 'Aangemeld',
   geen_interesse: 'Geen interesse',
+  via_doorverwijzing: 'Via doorverwezen contact',
 };
 
 /**
@@ -93,6 +95,11 @@ export function uitkomstKeuzes(doel) {
   return [
     { waarde: positief, label: OUTCOME_LABEL[positief] },
     { waarde: 'geen_interesse', label: OUTCOME_LABEL.geen_interesse },
+    // Deze persoon zelf niet, maar hij of zij wees ons naar een collega, en via
+    // die collega loopt het verder. Geen afwijzing en ook geen afspraak met
+    // deze persoon, dus een eigen waarde (gevraagd voor de AE-campagne,
+    // 01-12-2026, maar een doorverwijzing kan in elke campagne voorkomen).
+    { waarde: 'via_doorverwijzing', label: OUTCOME_LABEL.via_doorverwijzing },
   ];
 }
 
@@ -100,6 +107,7 @@ export const OUTCOME_KLEUR = {
   afspraak: '#15803d',
   aanmelding: '#15803d',
   geen_interesse: '#6b7280',
+  via_doorverwijzing: '#0891b2',
 };
 
 /**

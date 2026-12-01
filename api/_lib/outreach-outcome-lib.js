@@ -19,7 +19,10 @@
 //   bedoeld voor stilte, en die is er dan niet meer. Status 'done' is precies
 //   wat de selectie in outreach-send-lib.js overslaat.
 
-export const UITKOMSTEN = new Set(['afspraak', 'aanmelding', 'geen_interesse']);
+// 'via_doorverwijzing': deze persoon niet, maar een collega naar wie hij of zij
+// verwees. Stopt de reeks net als de andere keuzes, maakt geen lead aan: de
+// lead is die collega, en die staat als eigen prospect in de campagne.
+export const UITKOMSTEN = new Set(['afspraak', 'aanmelding', 'geen_interesse', 'via_doorverwijzing']);
 
 // Alleen een afspraak zet iemand in Marketing > Leads.
 //
