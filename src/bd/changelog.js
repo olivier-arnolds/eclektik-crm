@@ -23,6 +23,21 @@ export const CURRENT_VERSION = '1.159.1';
 
 export const CHANGELOG = [
   {
+    version: '1.172.2',
+    date: '2026-12-21T09:00:00Z',
+    author: 'Olivier Arnolds (via Claude)',
+    type: 'chore',
+    title: 'Tijdelijke scan van Marco\'s mailbox voor de kerstlijst',
+    summary:
+      'Een eenmalige scan die bijhoudt met wie Marco in 2026 heeft gemaild, om klanten en partners te taggen voor de kerst. Alleen afzender, ontvangers en datum, geen inhoud. Wordt na het taggen weer verwijderd.',
+    changes: [
+      'Draait via een cron, omdat de sleutel voor de mailbox alleen op de server staat. Na de eerste volledige run doet hij niets meer.',
+      'Spam, prullenbak, concepten en postvak uit tellen niet mee. Gearchiveerde mail wel.',
+    ],
+    files: ['api/mailbox-contacten-scan.js', 'vercel.json'],
+    gitTag: 'v1.172.2',
+  },
+  {
     version: '1.172.1',
     date: '2026-12-01T10:20:00Z',
     author: 'Olivier Arnolds (via Claude)',
