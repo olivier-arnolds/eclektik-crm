@@ -23,6 +23,18 @@ export const CURRENT_VERSION = '1.159.1';
 
 export const CHANGELOG = [
   {
+    version: '1.172.3',
+    date: '2026-12-21T15:30:00Z',
+    author: 'Olivier Arnolds (via Claude)',
+    type: 'chore',
+    title: 'Tijdelijke kerstscan ook voor Yarmilla\'s mailbox',
+    summary:
+      'Dezelfde eenmalige scan als voor Marco, nu ook voor Yarmilla. Eén mailbox per ronde; een afgeronde mailbox wordt overgeslagen. Wordt na het taggen weer verwijderd.',
+    changes: ['Alleen afzender, ontvangers en datum, geen inhoud. Spam, prullenbak, concepten en postvak uit tellen niet mee.'],
+    files: ['api/mailbox-contacten-scan.js'],
+    gitTag: 'v1.172.3',
+  },
+  {
     version: '1.172.2',
     date: '2026-12-21T09:00:00Z',
     author: 'Olivier Arnolds (via Claude)',

@@ -1,4 +1,5 @@
-// TIJDELIJK (december 2026): wie had in 2026 mailcontact met Marco?
+// TIJDELIJK (december 2026): wie had in 2026 mailcontact met Marco, en daarna
+// met Yarmilla (gevraagd 21-12-2026)?
 //
 // Doel: de kerstlijst. Klanten krijgen de tag Christmas_2026, partners
 // Christmas_2026_relations. Dit bestand leest daarvoor Marco's mailbox EEN keer
@@ -17,9 +18,10 @@ import { appToken } from './_lib/graph-app.js';
 
 export const config = { maxDuration: 300 };
 
-const MAILBOX = 'marco@eclectik.co';
+// Een mailbox per ronde, in deze volgorde; een afgeronde wordt overgeslagen.
+const MAILBOXES = ['marco@eclectik.co', 'yarmilla@eclectik.co'];
 const SINDS = '2026-01-01T00:00:00Z';
-const MERK = `mailbox-scan:${MAILBOX}`;
+const merkVoor = (mb) => `mailbox-scan:${mb}`;
 const GRAPH = 'https://graph.microsoft.com/v1.0';
 const MAX_PAGINAS = 80;
 
@@ -51,8 +53,11 @@ export default async function handler(req, res) {
   if (!supabase) return res.status(500).json({ error: 'Supabase not configured' });
 
   const { data: klaar } = await supabase.from('outreach_sync_state')
-    .select('last_synced_at').eq('id', MERK).maybeSingle();
-  if (klaar) return res.status(200).json({ ok: true, al_gedaan: klaar.last_synced_at });
+    .select('id').in('id', MAILBOXES.map(merkVoor));
+  const gedaan = new Set((klaar || []).map(r => r.id));
+  const MAILBOX = MAILBOXES.find(mb => !gedaan.has(merkVoor(mb)));
+  if (!MAILBOX) return res.status(200).json({ ok: true, al_gedaan: MAILBOXES });
+  const MERK = merkVoor(MAILBOX);
 
   const token = await appToken();
   if (!token) return res.status(500).json({ error: 'Graph-sleutels ontbreken' });
@@ -114,8 +119,8 @@ export default async function handler(req, res) {
       const nu = new Date().toISOString();
       await supabase.from('outreach_sync_state').upsert({ id: MERK, last_synced_at: nu, updated_at: nu });
     }
-    console.log('[mailbox-scan]', JSON.stringify({ paginas, berichten, rijen, volledig }));
-    return res.status(200).json({ ok: true, paginas, berichten, rijen, volledig });
+    console.log('[mailbox-scan]', JSON.stringify({ mailbox: MAILBOX, paginas, berichten, rijen, volledig }));
+    return res.status(200).json({ ok: true, mailbox: MAILBOX, paginas, berichten, rijen, volledig });
   } catch (e) {
     console.error('[mailbox-scan]', e.message);
     return res.status(500).json({ error: e.message });
