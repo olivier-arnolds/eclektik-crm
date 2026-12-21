@@ -1,5 +1,5 @@
 // TIJDELIJK (december 2026): wie had in 2026 mailcontact met Marco, en daarna
-// met Yarmilla (gevraagd 21-12-2026)?
+// met Yarmilla en Olivier (gevraagd 21-12-2026)?
 //
 // Doel: de kerstlijst. Klanten krijgen de tag Christmas_2026, partners
 // Christmas_2026_relations. Dit bestand leest daarvoor Marco's mailbox EEN keer
@@ -19,7 +19,7 @@ import { appToken } from './_lib/graph-app.js';
 export const config = { maxDuration: 300 };
 
 // Een mailbox per ronde, in deze volgorde; een afgeronde wordt overgeslagen.
-const MAILBOXES = ['marco@eclectik.co', 'yarmilla@eclectik.co'];
+const MAILBOXES = ['marco@eclectik.co', 'yarmilla@eclectik.co', 'olivier@eclectik.co'];
 const SINDS = '2026-01-01T00:00:00Z';
 const merkVoor = (mb) => `mailbox-scan:${mb}`;
 const GRAPH = 'https://graph.microsoft.com/v1.0';
