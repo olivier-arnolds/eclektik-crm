@@ -52,10 +52,6 @@
     {
       "path": "/api/bewaking-cron",
       "schedule": "30 6 * * 1-5"
-    },
-    {
-      "path": "/api/mailbox-contacten-scan",
-      "schedule": "*/15 * * * *"
     }
   ]
 }

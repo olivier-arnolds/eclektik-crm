@@ -23,6 +23,17 @@ export const CURRENT_VERSION = '1.159.1';
 
 export const CHANGELOG = [
   {
+    version: '1.172.5',
+    date: '2026-12-21T16:20:00Z',
+    author: 'Olivier Arnolds (via Claude)',
+    type: 'chore',
+    title: 'Tijdelijke kerstscan verwijderd',
+    summary: 'De mailboxen van Marco, Yarmilla en Olivier zijn gescand. De scanfunctie en de cron zijn weer weg; de app leest geen mailboxen meer voor dit doel.',
+    changes: ['De tijdelijke tabel met afzenders en ontvangers blijft staan tot het taggen klaar is, en wordt daarna verwijderd.'],
+    files: ['api/mailbox-contacten-scan.js', 'vercel.json'],
+    gitTag: 'v1.172.5',
+  },
+  {
     version: '1.172.4',
     date: '2026-12-21T16:00:00Z',
     author: 'Olivier Arnolds (via Claude)',
