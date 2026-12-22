@@ -25,3 +25,20 @@ create table if not exists _dq_backup_contact_tags_20261222 as select * from con
 -- Achteraf: Christmas_2026 88 (86 nieuw), Christmas_2026_relations 67 (60 nieuw;
 -- 1 stond er al).
 -- Terugdraaien: delete from contact_tags where tagged_by = 'kerstlijst Yarmilla 2026';
+
+-- STAP 2 (zelfde dag). Olivier verduidelijkte: rood = niet taggen (en niet
+-- aanmaken); alles wat NIET rood is gaat erin, op elk tabblad.
+--   Bestaande contacten op Prospects en Zonder bedrijf: getagd.
+--   Niet in CRM: eerst aangemaakt (source 'Kerstlijst 2026', owner 'YK',
+--   bedrijf via het maildomein), daarna getagd.
+--   Tag: Christmas_2026 als het bedrijf een klant is, anders
+--   Christmas_2026_relations (ook voor prospects en onbekende domeinen).
+--   Niet aangemaakt: 3 functieadressen (geen persoon), 4 adressen zonder naam,
+--   en 2 tweede adressen van iemand die al op de lijst stond.
+--   Uitzondering: een kpmg.com-adres gekoppeld aan KPMG (partner) in plaats
+--   van KPMG Nigeria, waar het domein standaard naar wees.
+create table if not exists _dq_backup_contacts_20261222 as select * from contacts;
+-- Uitkomst: 33 contacten aangemaakt, 58 tags gezet.
+-- Eindstand: Christmas_2026 100 (98 via Yarmilla), Christmas_2026_relations 113 (106 via Yarmilla).
+-- Terugdraaien: tags zoals hierboven; contacten met
+--   delete from contacts where source = 'Kerstlijst 2026';  (eerst hun tags)
